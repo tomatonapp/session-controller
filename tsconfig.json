@@ -1,0 +1,20 @@
+{
+	// Type-checks the session controller: its source, which runs in a browser (React, .tsx), and its tests, which run in Node.
+	// "npm run typecheck" at the root runs it, as "npm run typecheck --workspaces" does for every workspace.
+	"compilerOptions": {
+		"target": "es2022",
+		"lib": ["es2022", "dom", "dom.iterable"],
+		"jsx": "react-jsx",
+		"types": ["node"],
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"verbatimModuleSyntax": true,
+		"allowImportingTsExtensions": true,
+		"resolveJsonModule": true,
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noEmit": true,
+		"skipLibCheck": true
+	},
+	"include": ["src"]
+}

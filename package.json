@@ -1,0 +1,51 @@
+{
+  "name": "@tomatonapp/session-controller",
+  "version": "0.0.0",
+  "description": "The site's side of a room, in the browser: a session followed over a socket and played in an app's frame.",
+  "license": "MIT",
+  "repository": "github:tomatonapp/session-controller",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "tomatonapp-sources": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./messages": {
+      "tomatonapp-sources": "./src/messenger/messages.ts",
+      "types": "./dist/messenger/messages.d.ts",
+      "default": "./dist/messenger/messages.js"
+    },
+    "./live-session-message": {
+      "tomatonapp-sources": "./src/room_socket/live_session_message.ts",
+      "types": "./dist/room_socket/live_session_message.d.ts",
+      "default": "./dist/room_socket/live_session_message.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "test": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint"
+  },
+  "dependencies": {
+    "effect": "^4.1.4"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3",
+    "vitest": "~5.0.3"
+  }
+}
