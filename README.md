@@ -7,7 +7,7 @@ The devkit and the site draw a room with it, each with controls of its own.
 npm install github:tomatonapp/session-controller
 ```
 
-Changes from outside are not taken. A security problem is reported as [`SECURITY.md`](SECURITY.md) says.
+Changes from outside are not taken. A security problem is reported as [`SECURITY.md`](https://github.com/tomatonapp/session-controller/blob/main/SECURITY.md) says.
 
 `@tomatonapp/session-controller` runs in the browser. A room on the screen is two parties: the session controller on the site's page, and the app author's script in the sandboxed frame. It talks to the frame and to the room, and draws nothing but the frame. The devkit and the site use the same code. It is React, with Effect where Effect makes a file plainer.
 
@@ -53,7 +53,7 @@ Two more entries hold nothing of the browser, so Node runs them: `@tomatonapp/se
 ## Building and installing
 
 - **The package is built to JavaScript and type declarations**, in `dist/`, which git ignores: `npm run build` (`tsc -p tsconfig.build.json`, which rewrites the `.ts` of each relative import to `.js` and turns JSX into calls of React's automatic runtime). `prepare` runs it, so npm builds the package when it installs it from git, and a clone is built by `npm install`. Node runs no `.ts` file inside `node_modules`, and a bundler of an installed package reads what was built.
-- What is built is `src/` without its tests; it has no stylesheet and no other file to serve. An installed package holds `dist/` alone (`files`).
+- What is built is `src/` without its tests; it has no stylesheet and no other file to serve. An installed package holds `dist/` alone (`files`), so this README links to any other file of the package by its address on GitHub, which `src/test/markdown_links.test.ts` holds.
 - **Each entry of `exports` names the built files, and the sources under the condition `tomatonapp-sources`**, which a linked copy (a workspace, or `npm link`) is resolved with, so a page that uses it runs its sources with no build between an edit and its effect ([`tomaton`'s `docs/architecture.md`](https://github.com/tomatonapp/tomaton/blob/main/docs/architecture.md) says how each tool is told). A tool that is not told it reads `dist/`, which is out of date or missing.
 - `npm run build` builds the package.
 
