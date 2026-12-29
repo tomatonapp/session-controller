@@ -30,6 +30,11 @@ describe('readLiveSessionMessage', () => {
 		expect(readLiveSessionMessage(sent(liveSessionMessageOf(liveSessionOf({ viewCount: 2, failed: { scene: 2 } }))))?.failed).toEqual({ scene: 2 });
 	});
 
+	it('reads the revealed views of a session that is over, and whether it has them', () => {
+		const revealedMessage = liveSessionMessageOf(liveSessionOf({ viewCount: 2, actorIndex: -2, result: [3, 1], hasRevealedViews: true }));
+		expect(readLiveSessionMessage(sent(revealedMessage))).toEqual(revealedMessage);
+	});
+
 	it('keeps only the fields a live session declares, and passes the views and the info on as they were sent', () => {
 		const info = { hand: [1, 2], secret: { nested: true } };
 		const read = readLiveSessionMessage(sent({ ...liveSessionMessageOf({ ...LIVE_SESSION, info }), sentAt: 12 }));
@@ -41,7 +46,7 @@ describe('readLiveSessionMessage', () => {
 		['text that is not JSON', '{"type":'],
 		['another type', sent({ ...liveSessionMessageOf(LIVE_SESSION), type: 'show' })],
 		['no type', sent(LIVE_SESSION)],
-		['an actor index below -1', sent({ ...liveSessionMessageOf(LIVE_SESSION), actorIndex: -2 })],
+		['an actor index below -2', sent({ ...liveSessionMessageOf(LIVE_SESSION), actorIndex: -3 })],
 		['views that are not a list', sent({ ...liveSessionMessageOf(LIVE_SESSION), views: { scene: 0, views: [] } })],
 		['views that are not entries', sent({ ...liveSessionMessageOf(LIVE_SESSION), views: [{ scene: 0 }] })],
 		['an entry whose views are not a list', sent({ ...liveSessionMessageOf(LIVE_SESSION), views: [{ scene: 0, views: 'a' }] })],
@@ -53,6 +58,7 @@ describe('readLiveSessionMessage', () => {
 		['a submitted action that is not an object', sent({ ...liveSessionMessageOf(LIVE_SESSION), submittedAction: 3 })],
 		['a result that is not whole numbers', sent({ ...liveSessionMessageOf(LIVE_SESSION), result: [1.5] })],
 		['a failed that names no scene', sent({ ...liveSessionMessageOf(LIVE_SESSION), failed: {} })],
+		['a hasRevealedViews that is not a yes or no', sent({ ...liveSessionMessageOf(LIVE_SESSION), hasRevealedViews: 'yes' })],
 		['a field it declares left out', sent({ type: LIVE_SESSION_MESSAGE_TYPE, actorIndex: 0, views: [], scene: 1, isActive: false })],
 	])('passes over %s', (_, data) => {
 		expect(readLiveSessionMessage(data)).toBeUndefined();

@@ -3,7 +3,7 @@
  * is for, and with it what the frame needs to draw it and nothing it may
  * keep.
  */
-import { isSessionOver, type LiveSession } from '../room_connection.ts';
+import { AUDIENCE, isSessionOver, type LiveSession, REVEALED } from '../room_connection.ts';
 import { viewsInOrderOf } from '../views_in_order.ts';
 import { SHOW_MESSAGE_TYPE, type ShowMessage } from './messages.ts';
 
@@ -13,14 +13,17 @@ export type ViewToSend = {
 	readonly isAnimated: boolean;
 };
 
-/** What holds now, for the latest view of `liveSession`; nothing for an earlier one, which the frame offers no UX for, and nobody is active once the session is over. */
+/** Whose view the frame is told it is: the revealed views are shown to nobody who takes part, as the audience's are, and the frame needs to know no more. */
+const actorIndexForFrameOf = ({ actorIndex }: LiveSession): number => (actorIndex === REVEALED ? AUDIENCE : actorIndex);
+
+/** What holds now, for the latest view of `liveSession`; nothing for an earlier one, which the frame offers no UX for, and nobody is active once the session is over, nor where the revealed views are shown. */
 const nowOf = ({ liveSession, isLatest }: { readonly liveSession: LiveSession; readonly isLatest: boolean }): Pick<ShowMessage, 'isActive' | 'info' | 'submittedAction' | 'awaitedActors' | 'result'> => {
 	if (!isLatest) {
 		return { isActive: false, awaitedActors: [] };
 	}
 	const { info, submittedAction, awaitedActors, result } = liveSession;
 	return {
-		isActive: !isSessionOver(liveSession) && liveSession.isActive,
+		isActive: !isSessionOver(liveSession) && liveSession.actorIndex !== REVEALED && liveSession.isActive,
 		...(info === undefined ? {} : { info }),
 		...(submittedAction === undefined ? {} : { submittedAction }),
 		awaitedActors,
@@ -40,7 +43,6 @@ export const showMessageOf = ({
 	readonly isSoundOn: boolean;
 	readonly showNumber: number;
 }): ShowMessage | undefined => {
-	const { actorIndex } = liveSession;
 	const views = viewsInOrderOf(liveSession);
 	const viewSent = views[viewToSend.index];
 	if (viewSent === undefined) {
@@ -53,7 +55,7 @@ export const showMessageOf = ({
 		view: viewSent.view,
 		...(previous === undefined ? {} : { previousView: previous.view }),
 		isSoundOn,
-		actorIndex,
+		actorIndex: actorIndexForFrameOf(liveSession),
 		...nowOf({ liveSession, isLatest: viewToSend.index === views.length - 1 }),
 	};
 };

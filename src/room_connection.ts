@@ -12,6 +12,12 @@ export type ShownViews = {
 	readonly views: ReadonlyArray<unknown>;
 };
 
+/** Whose views someone who does not take part is shown: no actor's. */
+export const AUDIENCE = -1;
+
+/** The `actorIndex` of the revealed views of a session that is over, the session with everything in it: no actor's. */
+export const REVEALED = -2;
+
 /**
  * A session as one actor, or the audience, is shown it while it goes
  * on: `LiveSession` of `@tomatonapp/session-service`, declared here as far as
@@ -20,7 +26,7 @@ export type ShownViews = {
  * storage's fits this.
  */
 export type LiveSession = {
-	/** Whose views these are: an actor's index, or -1 for the audience. */
+	/** Whose views these are: an actor's index, -1 for the audience, or -2 for the revealed views of a session that is over. */
 	readonly actorIndex: number;
 	/** Every view they may see, from the start of the session, by the start and each action that showed them some. */
 	readonly views: ReadonlyArray<ShownViews>;
@@ -37,6 +43,8 @@ export type LiveSession = {
 	readonly result?: ReadonlyArray<number>;
 	/** The scene the session stopped in, when it failed, which ended it. */
 	readonly failed?: { readonly scene: number };
+	/** Whether the session has revealed views, which a page may then offer. Said only of a session read once it is over. */
+	readonly hasRevealedViews?: boolean;
 };
 
 /** Whether the session is over: it has its result, or it failed. Nothing is sent for it then, and no view comes after. */

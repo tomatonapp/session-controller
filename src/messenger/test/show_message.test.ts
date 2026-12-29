@@ -59,6 +59,12 @@ describe('showMessageOf', () => {
 		expect(showMessageOf({ liveSession: audienceLiveSession, viewToSend: { index: 1, isAnimated: false }, isSoundOn: false, showNumber: 7 })).not.toHaveProperty('info');
 	});
 
+	it('tells the frame that the revealed views are shown to nobody who takes part, as the audience, with nothing to send', () => {
+		const revealed = liveSessionOf({ viewCount: 2, actorIndex: -2, isActive: true });
+		const show = showMessageOf({ liveSession: revealed, viewToSend: { index: 1, isAnimated: false }, isSoundOn: false, showNumber: 7 });
+		expect([show?.actorIndex, show?.isActive, show && 'info' in show]).toEqual([-1, false, false]);
+	});
+
 	it('gives the result with the latest view of a session that is over, and nothing to send', () => {
 		const over = liveSessionOf({ viewCount: 3, isActive: true, result: [4, 7] });
 		const show = showMessageOf({ liveSession: over, viewToSend: { index: 2, isAnimated: true }, isSoundOn: false, showNumber: 7 });

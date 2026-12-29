@@ -10,7 +10,7 @@
  * with.
  */
 import { Option, Schema } from 'effect';
-import type { LiveSession } from '../room_connection.ts';
+import { type LiveSession, REVEALED } from '../room_connection.ts';
 import type { IsSameType } from '../same_type.ts';
 
 /** The `type` of the message that tells a page how its session stands. */
@@ -27,7 +27,7 @@ const wholeNumberFrom = (minimum: number) => Schema.Int.check(Schema.isGreaterTh
 
 /** A live session, as `LiveSession` declares it. The views and the info are the tomaton's own, passed on unread. */
 const LiveSessionShape = Schema.Struct({
-	actorIndex: wholeNumberFrom(-1),
+	actorIndex: wholeNumberFrom(REVEALED),
 	views: Schema.Array(Schema.Struct({ scene: wholeNumberFrom(0), views: Schema.Array(Schema.Unknown) })),
 	scene: wholeNumberFrom(1),
 	isActive: Schema.Boolean,
@@ -36,6 +36,7 @@ const LiveSessionShape = Schema.Struct({
 	awaitedActors: Schema.Array(Schema.Int),
 	result: Schema.optionalKey(Schema.Array(Schema.Int)),
 	failed: Schema.optionalKey(Schema.Struct({ scene: wholeNumberFrom(1) })),
+	hasRevealedViews: Schema.optionalKey(Schema.Boolean),
 });
 
 /** Compiles only while `LiveSessionShape` says exactly what `LiveSession` declares. */
