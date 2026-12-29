@@ -8,7 +8,7 @@ import type { TomatonAction } from './messenger/messages.ts';
 export type ShownViews = {
 	/** 0 for the start, and for an action the scene it was applied in, from 1. */
 	readonly scene: number;
-	/** The views it showed them, in order, the tomaton's own, which the session controller passes on unread: one for the start, none to ten for an action. */
+	/** The views it showed them, in order, the tomaton's own, which the session controller passes on unread: one for the start, none to twenty for an action. */
 	readonly views: ReadonlyArray<unknown>;
 };
 
