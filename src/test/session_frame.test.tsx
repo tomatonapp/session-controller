@@ -1,7 +1,8 @@
 /** The frame, rendered to HTML in Node with `react-dom/server`. */
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { SESSION_FRAME_CLASS, SessionFrame } from '../session_frame.tsx';
+import { SESSION_FRAME_CLASS } from '../sandboxed_frame.tsx';
+import { SessionFrame } from '../session_frame.tsx';
 
 const htmlOf = (): string =>
 	renderToString(<SessionFrame frameRef={{ current: null }} address="http://localhost:5182/" title="Pick Up" viewIndex={3} viewCount={12} isPlaying={false} secondsBetweenViews={0.5} />);

@@ -5,91 +5,22 @@
  * test lets it (`settled`, on vitest's fake timers, which `Effect.sleep`
  * keeps to) before it looks.
  */
-import type * as Socket from 'effect/socket/Socket';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LiveSession } from '../../room_connection.ts';
 import { liveSessionOf, shownViewsOf } from '../../test/live_sessions.ts';
 import { liveSessionMessageOf } from '../live_session_message.ts';
-import {
-	FIRST_WAIT_BEFORE_REOPENING_MILLISECONDS,
-	LONGEST_WAIT_BEFORE_REOPENING_MILLISECONDS,
-	liveSessionWithMessage,
-	socketRoomConnectionOf,
-	waitBeforeReopeningOf,
-} from '../socket_room_connection.ts';
+import { FIRST_WAIT_BEFORE_REOPENING_MILLISECONDS, LONGEST_WAIT_BEFORE_REOPENING_MILLISECONDS } from '../room_following.ts';
+import { liveSessionWithMessage, socketRoomConnectionOf } from '../socket_room_connection.ts';
+import { MadeUpWebSocket, settled } from './made_up_web_socket.ts';
 
 const ADDRESS = 'ws://localhost:5181/api/rooms/r/socket?actor=0';
 
 /** How long Effect gives a WebSocket to open before it counts it as closed, in milliseconds. */
 const OPENING_MILLISECONDS = 10_000;
 
-/** The `readyState` of a WebSocket, as the browser numbers them. */
-const CONNECTING = 0;
-const OPEN = 1;
-const CLOSED = 3;
-
-/** A WebSocket made up for a test: the test opens it, has it bring a message and closes it, and reads what was sent on it and whether the connection closed it. */
-class MadeUpWebSocket implements Socket.WebSocketLike {
-	readyState = CONNECTING;
-	isClosedByConnection = false;
-	readonly sent: Array<unknown> = [];
-	readonly address: string;
-	readonly #listeners = new Map<string, Set<(event: Socket.WebSocketEvent) => void>>();
-
-	constructor(address: string) {
-		this.address = address;
-	}
-
-	addEventListener(type: string, listener: (event: Socket.WebSocketEvent) => void): void {
-		this.#listeners.set(type, (this.#listeners.get(type) ?? new Set()).add(listener));
-	}
-
-	removeEventListener(type: string, listener: (event: Socket.WebSocketEvent) => void): void {
-		this.#listeners.get(type)?.delete(listener);
-	}
-
-	send(data: unknown): void {
-		this.sent.push(data);
-	}
-
-	close(): void {
-		this.isClosedByConnection = true;
-		this.readyState = CLOSED;
-	}
-
-	/** Tells each listener of `type` that `event` happened. */
-	#tell({ type, event }: { readonly type: string; readonly event: Socket.WebSocketEvent }): void {
-		for (const listener of [...(this.#listeners.get(type) ?? [])]) {
-			listener(event);
-		}
-	}
-
-	/** The room took the socket. */
-	opens(): void {
-		this.readyState = OPEN;
-		this.#tell({ type: 'open', event: { type: 'open' } });
-	}
-
-	/** The room sent `text`. */
-	brings(text: string): void {
-		this.#tell({ type: 'message', event: { type: 'message', data: text } });
-	}
-
-	/** The room closed the socket, or it was lost. */
-	closes(): void {
-		this.readyState = CLOSED;
-		this.#tell({ type: 'close', event: { type: 'close', code: 1006 } });
-	}
-}
-
 /** The text of the message that sends a live session of `views` (views by scene) and `changes`, as the room sends it. */
 const messageText = ({ views, ...changes }: { readonly views: ReadonlyArray<ReadonlyArray<unknown>> } & Partial<Omit<LiveSession, 'views'>>): string =>
 	JSON.stringify(liveSessionMessageOf(liveSessionOf({ viewCount: 0, scene: 1, ...changes, views: shownViewsOf(views).filter(({ views: shown }) => shown.length > 0) })));
-
-/** Lets the connection do what woke it, and `milliseconds` pass. */
-const settled = async (milliseconds = 0): Promise<void> => {
-	await vi.advanceTimersByTimeAsync(milliseconds);
-};
 
 /** A connection with made-up WebSockets, subscribed to: the live sessions handed over, those it told of, whether the socket is open each time that changed, the WebSockets, what stops it and the actions it sent. */
 const subscribed = async () => {
@@ -270,12 +201,6 @@ describe('socketRoomConnectionOf', () => {
 			{ scene: 1, action: { target: 0 } },
 		]);
 		expect(sockets[0]?.sent).toEqual([]);
-	});
-});
-
-describe('waitBeforeReopeningOf', () => {
-	it('is half a second, then one, then two, and at most five', () => {
-		expect([0, 1, 2, 3, 4, 10].map(waitBeforeReopeningOf)).toEqual([500, 1000, 2000, 4000, 5000, 5000]);
 	});
 });
 

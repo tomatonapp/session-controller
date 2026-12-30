@@ -14,7 +14,7 @@ export type ViewToSend = {
 };
 
 /** Whose view the frame is told it is: the revealed views are shown to nobody who takes part, as the audience's are, and the frame needs to know no more. */
-const actorIndexForFrameOf = ({ actorIndex }: LiveSession): number => (actorIndex === REVEALED ? AUDIENCE : actorIndex);
+export const actorIndexForFrameOf = ({ actorIndex }: { readonly actorIndex: number }): number => (actorIndex === REVEALED ? AUDIENCE : actorIndex);
 
 /** What holds now, for the latest view of `liveSession`; nothing for an earlier one, which the frame offers no UX for, and nobody is active once the session is over, nor where the revealed views are shown. */
 const nowOf = ({ liveSession, isLatest }: { readonly liveSession: LiveSession; readonly isLatest: boolean }): Pick<ShowMessage, 'isActive' | 'info' | 'submittedAction' | 'awaitedActors' | 'result'> => {

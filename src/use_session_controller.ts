@@ -5,7 +5,7 @@
  * and the controls from. It draws nothing itself, and whatever else the page
  * shows of the app (its description, the choice of locale) is the page's.
  */
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { type ControllerInput, type ControllerState, controllerStateAfter, makeControllerState } from './controller_state.ts';
 import type { SessionFrameProps } from './session_frame.tsx';
 import { configMessageOf } from './messenger/config_message.ts';
@@ -16,10 +16,8 @@ import { useKeys } from './playback/keys.ts';
 import { dueAtOf, isMoving, type Playback, type PlaybackChange, type PlaybackCommand } from './playback/playback.ts';
 import type { LiveSession, RoomConnection } from './room_connection.ts';
 import type { RoomActor, RoomWords } from './room_app.ts';
-import { readSettings, type Settings, type SettingsStorage, writeSettings } from './settings/settings.ts';
-
-/** How long the frame has to say it is ready before the page says that it has not, in milliseconds. */
-export const FRAME_READY_WAIT_MILLISECONDS = 10_000;
+import type { SettingsStorage } from './settings/settings.ts';
+import { timeNow, useFrameSilence, useKeptSettings, useLatest } from './shared_hooks.ts';
 
 export type SessionControllerProps = {
 	/** The connection to the room, for the actor whose views are shown. */
@@ -55,53 +53,9 @@ export type SessionControllerValues = {
 	readonly controlHandlers: ControlHandlers;
 };
 
-/** The page's local storage, or none where there is none or it may not be read. */
-const pageStorageOf = (): SettingsStorage | undefined => {
-	try {
-		return typeof window === 'undefined' ? undefined : window.localStorage;
-	} catch {
-		return undefined;
-	}
-};
-
-/** The time now on the page's clock, in milliseconds, which the playback counts in. */
-const timeNow = (): number => performance.now();
-
-/** `value` as it is now, in a ref, for a listener that reads it when it runs. */
-const useLatest = <Value>(value: Value): { readonly current: Value } => {
-	const latest = useRef(value);
-	latest.current = value;
-	return latest;
-};
-
 /** The state and what changes it: the reducer of `controller_state.ts`, starting with the interval kept. */
 const useControllerState = (secondsBetweenViews: number): readonly [ControllerState, (input: ControllerInput) => void] =>
 	useReducer((state: ControllerState, input: ControllerInput) => controllerStateAfter({ state, input }), secondsBetweenViews, makeControllerState);
-
-/** The settings kept, and what changes them, which keeps them too. */
-const useKeptSettings = (storage: SettingsStorage | undefined): readonly [Settings, (change: Partial<Settings>) => void] => {
-	const [settings, setSettings] = useState(() => readSettings(storage));
-	const change = useCallback(
-		(changed: Partial<Settings>) =>
-			setSettings((before) => {
-				const after = { ...before, ...changed };
-				writeSettings({ storage, settings: after });
-				return after;
-			}),
-		[storage],
-	);
-	return [settings, change];
-};
-
-/** Whether the frame has not said it is ready within `FRAME_READY_WAIT_MILLISECONDS` of the page opening; it says so once it is late, and no longer once it is ready. */
-const useFrameSilence = (readyCount: number): boolean => {
-	const [isLate, setLate] = useState(false);
-	useEffect(() => {
-		const timer = setTimeout(() => setLate(true), FRAME_READY_WAIT_MILLISECONDS);
-		return () => clearTimeout(timer);
-	}, []);
-	return isLate && readyCount === 0;
-};
 
 /** The `show` of `viewToSend`, numbered `showNumber`, sent to the frame, and kept as the last one sent; nothing when there is no session yet. */
 const sendView = ({
@@ -131,8 +85,7 @@ const isActionOffered = (lastShow: ShowMessage | undefined): boolean => lastShow
 
 /** Holds a room on a page, with the messenger between the frame and the room, and gives what the page draws it from. */
 export const useSessionController = ({ connection, words, actors, frameAddress, storage }: SessionControllerProps): SessionControllerValues => {
-	const settingsStorage = useMemo(() => storage ?? pageStorageOf(), [storage]);
-	const [settings, changeSettings] = useKeptSettings(settingsStorage);
+	const [settings, changeSettings] = useKeptSettings(storage);
 	const [state, dispatch] = useControllerState(settings.secondsBetweenViews);
 	const frameRef = useRef<HTMLIFrameElement>(null);
 	const lastShow = useRef<ShowMessage | undefined>(undefined);

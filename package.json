@@ -21,6 +21,11 @@
       "tomatonapp-sources": "./src/room_socket/live_session_message.ts",
       "types": "./dist/room_socket/live_session_message.d.ts",
       "default": "./dist/room_socket/live_session_message.js"
+    },
+    "./async-room-messages": {
+      "tomatonapp-sources": "./src/room_socket/async_room_messages.ts",
+      "types": "./dist/room_socket/async_room_messages.d.ts",
+      "default": "./dist/room_socket/async_room_messages.js"
     }
   },
   "files": [

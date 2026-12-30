@@ -6,11 +6,11 @@ import packageJson from '../../package.json' with { type: 'json' };
 import * as sessionController from '../index.ts';
 
 describe('@tomatonapp/session-controller', () => {
-	it('exports the hook a page calls and the frame, the one element it draws', () => {
-		expect(Object.keys(sessionController)).toEqual(expect.arrayContaining(['useSessionController', 'SessionFrame']));
+	it('exports the hook a page calls and the frame, the one element it draws, for a sync room and for an async one, and the hook that plays an async session back', () => {
+		expect(Object.keys(sessionController)).toEqual(expect.arrayContaining(['useSessionController', 'SessionFrame', 'useAsyncSessionController', 'AsyncSessionFrame', 'useAsyncPlayback']));
 	});
 
-	it("has three entries, the session controller and its two files that hold nothing of the browser; each names its built files, and its sources under the condition `tomatonapp-sources`", () => {
+	it("has four entries, the session controller and its three files that hold nothing of the browser; each names its built files, and its sources under the condition `tomatonapp-sources`", () => {
 		expect(packageJson.exports).toEqual({
 			'.': { 'tomatonapp-sources': './src/index.ts', types: './dist/index.d.ts', default: './dist/index.js' },
 			'./messages': { 'tomatonapp-sources': './src/messenger/messages.ts', types: './dist/messenger/messages.d.ts', default: './dist/messenger/messages.js' },
@@ -18,6 +18,11 @@ describe('@tomatonapp/session-controller', () => {
 				'tomatonapp-sources': './src/room_socket/live_session_message.ts',
 				types: './dist/room_socket/live_session_message.d.ts',
 				default: './dist/room_socket/live_session_message.js',
+			},
+			'./async-room-messages': {
+				'tomatonapp-sources': './src/room_socket/async_room_messages.ts',
+				types: './dist/room_socket/async_room_messages.d.ts',
+				default: './dist/room_socket/async_room_messages.js',
 			},
 		});
 		const sources = Object.values(packageJson.exports).map((targets) => fileURLToPath(new URL(`../.${targets['tomatonapp-sources']}`, import.meta.url)));

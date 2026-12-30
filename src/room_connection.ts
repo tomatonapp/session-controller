@@ -47,8 +47,8 @@ export type LiveSession = {
 	readonly hasRevealedViews?: boolean;
 };
 
-/** Whether the session is over: it has its result, or it failed. Nothing is sent for it then, and no view comes after. */
-export const isSessionOver = (liveSession: Pick<LiveSession, 'result' | 'failed'>): boolean => liveSession.result !== undefined || liveSession.failed !== undefined;
+/** Whether a session, a sync app's or an async one's, is over: it has its result, or it failed. Nothing is sent for it then, and no view comes after. */
+export const isSessionOver = ({ result, failed }: { readonly result?: ReadonlyArray<number>; readonly failed?: object }): boolean => result !== undefined || failed !== undefined;
 
 /** The connection to one room, for one actor (or the audience), made by whoever puts the session controller on a page. Who it is for is fixed when it is made, so an action sent on it names no actor. */
 export type RoomConnection = {

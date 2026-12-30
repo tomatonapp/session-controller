@@ -1,7 +1,8 @@
 /**
- * The five messages between the session controller, on the site's page, and an
- * app's frontend in the sandboxed frame: the site's end of them. They pass
- * by `postMessage` alone, each told apart by its `type`.
+ * The five messages between the session controller, on the site's page, and a
+ * sync app's frontend in the sandboxed frame: the site's end of them. They pass
+ * by `postMessage` alone, each told apart by its `type`. An async app's are in
+ * `async_messages.ts`.
  *
  *   frame -> site   ready    the frame's listener is in place; the version of the messages it speaks
  *   site -> frame   config   who takes part, and the app strings the page chose: once after ready, and again when they change
@@ -110,11 +111,17 @@ export type ActionMessage<Action = TomatonAction> = {
 
 export type MessageToSite<Action = TomatonAction> = ReadyMessage | ShownMessage | ActionMessage<Action>;
 
-/** What the frame may send, as `MessageToSite` declares it: `ready` only of the version this end speaks, `shown` with the number of a `show` (a whole number from 1), or `action` with an action that is an object. */
+/** A `ready`, only of the version this end speaks. */
+export const ReadyMessageShape = Schema.Struct({ type: Schema.Literal(READY_MESSAGE_TYPE), version: Schema.Literal(MESSAGES_VERSION) });
+
+/** An `action` whose action is an object. */
+export const ActionMessageShape = Schema.Struct({ type: Schema.Literal(ACTION_MESSAGE_TYPE), action: Schema.Record(Schema.String, Schema.Unknown) });
+
+/** What the frame may send, as `MessageToSite` declares it: `ready`, `shown` with the number of a `show` (a whole number from 1), or `action`. */
 const MessageToSiteShape = Schema.Union([
-	Schema.Struct({ type: Schema.Literal(READY_MESSAGE_TYPE), version: Schema.Literal(MESSAGES_VERSION) }),
+	ReadyMessageShape,
 	Schema.Struct({ type: Schema.Literal(SHOWN_MESSAGE_TYPE), showNumber: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)) }),
-	Schema.Struct({ type: Schema.Literal(ACTION_MESSAGE_TYPE), action: Schema.Record(Schema.String, Schema.Unknown) }),
+	ActionMessageShape,
 ]);
 
 /** Compiles only while `MessageToSiteShape` says exactly what `MessageToSite` declares. */
